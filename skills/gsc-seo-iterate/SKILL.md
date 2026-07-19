@@ -22,7 +22,7 @@ description: >-
 - MCP server: `searchconsole-mcp` (read-only)
 - GCP quota project: `YOUR_GCP_PROJECT_ID` (optional hint for the agent)
 
-If tools are missing, ask the user to restart Cursor and confirm **Settings → MCP** shows `searchconsole-mcp` connected.
+If tools are missing, ask the user to restart their MCP client and confirm `searchconsole-mcp` is connected (Cursor: **Settings → MCP**).
 
 ## When to use
 

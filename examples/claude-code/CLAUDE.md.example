@@ -1,0 +1,37 @@
+# GSC-driven SEO (Claude Code)
+
+Fill every `YOUR_*` placeholder. Requires Search Console MCP — copy
+`examples/claude-code/mcp.json.example` to the project root as `.mcp.json`
+(or run `claude mcp add` — see SETUP.md).
+
+## Property
+
+- Search Console property: `YOUR_GSC_SITE_URL`
+- Public site: `https://YOUR_DOMAIN/`
+- Rebuild: `YOUR_BUILD_COMMAND`
+
+## When the user asks about Search Console / rankings / CTR
+
+1. Call MCP tools — never invent metrics:
+   - `gsc_mcp_server_ping`
+   - `gsc_list_sites` (use the exact `site_url` returned)
+   - `gsc_search_analytics` for the last 28 days (`query`, `page`)
+   - `gsc_inspect_url` for suspect URLs
+2. Prioritize: high impressions + low CTR (pos ~5–20); rising queries without a page; indexing failures; cannibalization. Skip tiny vanity queries.
+3. Edit the mapped files below; keep FAQ HTML and FAQPage JSON-LD in sync.
+4. Run `YOUR_BUILD_COMMAND`. Do not commit unless asked.
+
+## Map to this codebase
+
+| Page type | Edit where | Rebuild |
+|-----------|------------|---------|
+| Homepage meta / FAQ | `YOUR_HOMEPAGE_FILE` | `YOUR_BUILD_COMMAND` |
+| Landing pages | `YOUR_TEMPLATE_OR_CONTENT_PATH` | `YOUR_BUILD_COMMAND` |
+| Structured data | `YOUR_JSON_LD_PATH` | `YOUR_BUILD_COMMAND` |
+| Crawlability | `robots.txt`, `sitemap.xml` | build if generated |
+
+## Constraints
+
+- MCP is read-only on Google
+- No ADC credentials in git
+- If tools are missing: `claude mcp list` and fix `.mcp.json` / user MCP config

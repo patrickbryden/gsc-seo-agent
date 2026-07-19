@@ -1,0 +1,52 @@
+# GSC SEO iterate (generic agent instructions)
+
+Copy this file to `AGENTS.md` at your site repo root, or paste into your
+product’s project rules / custom instructions. Fill every `YOUR_*` placeholder.
+
+Requires the **searchconsole-mcp** MCP server (see repo `SETUP.md` and
+`examples/mcp.json.example`). Tools are read-only on Google.
+
+## Property
+
+- Search Console property: `YOUR_GSC_SITE_URL`
+  (exact string from `gsc_list_sites`, e.g. `sc-domain:example.com`)
+- Public site: `https://YOUR_DOMAIN/`
+- Rebuild command: `YOUR_BUILD_COMMAND`
+
+## Workflow
+
+1. **Pull** — Use MCP tools only; do not invent metrics:
+   - `gsc_mcp_server_ping`
+   - `gsc_list_sites` (confirm property)
+   - `gsc_search_analytics` last 28 days (`query` and `page` dimensions)
+   - `gsc_inspect_url` for suspect URLs
+   - optionally `gsc_list_sitemaps`
+2. **Prioritize** before editing:
+
+   | Signal | Action bias |
+   |--------|-------------|
+   | High impressions, low CTR, position ~5–20 | Rewrite title/meta/H1; sharpen FAQ |
+   | Rising queries with no dedicated page | Add or strengthen focused page / FAQ |
+   | Important URLs not indexed / soft 404 | Fix canonical/sitemap/build; re-inspect |
+   | Same query → many URLs | Consolidate intent; adjust titles |
+
+   Ignore tiny vanity queries unless asked.
+3. **Map** findings to this repo:
+
+   | Page type | Edit where | Rebuild |
+   |-----------|------------|---------|
+   | Homepage meta / FAQ | `YOUR_HOMEPAGE_FILE` | `YOUR_BUILD_COMMAND` |
+   | Landing pages | `YOUR_TEMPLATE_OR_CONTENT_PATH` | `YOUR_BUILD_COMMAND` |
+   | Structured data | `YOUR_JSON_LD_PATH` | `YOUR_BUILD_COMMAND` |
+   | Crawlability | `robots.txt`, `sitemap.xml` | build if generated |
+
+   Keep visible FAQ HTML and FAQPage JSON-LD in sync when both exist.
+4. **Apply** — Summarize GSC evidence first; make focused edits; run the rebuild
+   command. Do **not** commit or push unless the user asks. GSC data lags ~2–3 days
+   after deploy.
+
+## Constraints
+
+- MCP is read-only — never expect Search Console write/submit APIs
+- Do not commit ADC credentials or secrets
+- If MCP tools are missing, tell the user to fix MCP config / restart the client

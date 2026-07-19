@@ -1,11 +1,14 @@
-# Setup — Search Console MCP + Cursor
+# Setup — Search Console MCP + coding agents
+
+Google auth is the same for every client. Only the **MCP config path** and
+**where you put agent instructions** change (see [README](README.md#works-with)).
 
 ## Prerequisites
 
 - **Node.js 18+** (for `npx`)
 - **Google Cloud SDK** (`gcloud`) for Application Default Credentials
 - A Google account that owns (or can access) your property in [Search Console](https://search.google.com/search-console)
-- [Cursor](https://cursor.com/) with Agent / MCP support
+- An MCP-capable agent: Cursor, Claude Code, Antigravity, Windsurf, Claude Desktop, etc.
 
 macOS (Homebrew):
 
@@ -38,9 +41,13 @@ gcloud auth application-default set-quota-project "$GCP_PROJECT"
 
 Confirm the property appears for that account in Search Console (URL-prefix or domain property).
 
-## 3. Cursor MCP config
+## 3. MCP config (pick your client)
 
-Merge into `~/.cursor/mcp.json` (user-level so it works across projects):
+Same server everywhere: `npx -y @vmandic/searchconsole-mcp`.
+
+### Cursor
+
+Merge into `~/.cursor/mcp.json` (user-level):
 
 ```json
 {
@@ -56,15 +63,45 @@ Merge into `~/.cursor/mcp.json` (user-level so it works across projects):
 }
 ```
 
-See also [`examples/mcp.json.example`](examples/mcp.json.example).
+See [`examples/mcp.json.example`](examples/mcp.json.example).
 
 If Cursor launches without your shell `PATH` (common with nvm), use absolute paths to `npx` / `node` in `command` and `env.PATH`.
 
-Restart Cursor → **Settings → MCP** → confirm `searchconsole-mcp` is connected (green).
+Restart Cursor → **Settings → MCP** → confirm `searchconsole-mcp` is connected.
+
+### Claude Code
+
+Project scope (shareable via git — no secrets in the file):
+
+```bash
+cp examples/claude-code/mcp.json.example /path/to/your-site/.mcp.json
+# edit GOOGLE_CLOUD_PROJECT
+```
+
+Or CLI:
+
+```bash
+claude mcp add --scope user searchconsole-mcp -- npx -y @vmandic/searchconsole-mcp
+claude mcp list
+```
+
+Details: [`examples/claude-code/README.md`](examples/claude-code/README.md).
+
+### Antigravity / Windsurf / Claude Desktop / other
+
+Add a **stdio** MCP server in that product’s settings:
+
+| Field | Value |
+|-------|--------|
+| Command | `npx` (or absolute path to `npx`) |
+| Args | `-y` `@vmandic/searchconsole-mcp` |
+| Env | `GOOGLE_CLOUD_PROJECT=your-gcp-project-id` |
+
+Restart the app and confirm the server shows as connected.
 
 ## 4. Verify
 
-In Agent chat:
+In any agent chat:
 
 1. “Ping the Search Console MCP” → `gsc_mcp_server_ping`
 2. “List my Search Console properties” → `gsc_list_sites`
@@ -72,19 +109,18 @@ In Agent chat:
 
 Use the **exact** `site_url` string returned by `gsc_list_sites` (e.g. `sc-domain:example.com` or `https://www.example.com/`).
 
-## 5. Install the skill in your site repo
+## 5. Install agent instructions in your site repo
 
-```bash
-mkdir -p .cursor/skills/gsc-seo-iterate
-cp /path/to/gsc-seo-agent/skills/gsc-seo-iterate/SKILL.md \
-  .cursor/skills/gsc-seo-iterate/
-```
+| Client | Install |
+|--------|---------|
+| Cursor | Copy `skills/gsc-seo-iterate/SKILL.md` → `.cursor/skills/gsc-seo-iterate/` |
+| Claude Code | Copy `examples/claude-code/CLAUDE.md.example` → `.claude/CLAUDE.md` (or merge) |
+| Generic / others | Copy `examples/AGENTS.md.example` → `AGENTS.md` or project rules |
 
-Edit placeholders in that file:
+Edit placeholders in every case:
 
 - Search Console property / public site URL
 - Table mapping page types → files → rebuild command
-- Pair with any project SEO skill you already have
 
 ## Security
 
@@ -96,7 +132,7 @@ Edit placeholders in that file:
 
 | Symptom | Fix |
 |---------|-----|
-| MCP missing in Cursor | Restart Cursor; check `~/.cursor/mcp.json` JSON validity |
+| MCP missing in client | Restart app; check MCP JSON validity for that product |
 | `npx` / node not found | Absolute path to nvm/Homebrew `npx` in MCP `command` |
 | Empty `gsc_list_sites` | Wrong Google account on ADC; re-run `application-default login` |
 | 403 / quota errors | Set `GOOGLE_CLOUD_PROJECT` + `gcloud auth application-default set-quota-project` |
