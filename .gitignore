@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+*.pem
+credentials.json
+**/application_default_credentials.json
+.gcloud/
+node_modules/

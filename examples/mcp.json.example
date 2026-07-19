@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "searchconsole-mcp": {
+      "command": "npx",
+      "args": ["-y", "@vmandic/searchconsole-mcp"],
+      "env": {
+        "GOOGLE_CLOUD_PROJECT": "your-gcp-project-id"
+      }
+    }
+  }
+}
